@@ -52,73 +52,28 @@ class PJFExecutor(object):
         """
         Spawn a new process using subprocess
         """
-        try:
-            if type(cmd) != list:
-                raise PJFInvalidType(type(cmd), list)
-            if type(stdin_content) != str:
-                raise PJFInvalidType(type(stdin_content), str)
-            if type(stdin) != bool:
-                raise PJFInvalidType(type(stdin), bool)
-            self._in = stdin_content
-            try:
-                self.process = subprocess.Popen(cmd, stdout=PIPE, stderr=PIPE, stdin=PIPE, shell=shell)
-                self.finish_read(timeout, stdin_content, stdin)
-                if self.process.poll() is not None:
-                    self.close()
-            except KeyboardInterrupt:
-                return
-        except OSError:
-            raise PJFProcessExecutionError("Binary <%s> does not exist" % cmd[0])
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
+        pass
 
     def get_output(self, stdin_content, stdin):
         """
         Try to get output in a separate thread
         """
-        try:
-            if stdin:
-                if sys.version_info >= (3, 0):
-                    self.process.stdin.write(bytes(stdin_content, "utf-8"))
-                else:
-                    self.process.stdin.write(stdin_content)
-            self._out = self.process.communicate()[0]
-        except (error, IOError):
-            self._out = self._in
-            pass
+        pass
 
     def finish_read(self, timeout=2, stdin_content="", stdin=False):
         """
         Wait until we got output or until timeout is over
         """
-        process = Thread(target=self.get_output, args=(stdin_content, stdin))
-        process.start()
-        if timeout > 0:
-            process.join(timeout)
-        else:
-            process.join()
-        if process.is_alive():
-            self.close()
-            self.return_code = -signal.SIGHUP
-        else:
-            self.return_code = self.process.returncode
+        pass
 
     def close(self):
         """
         Terminate the newly created process
         """
-        try:
-            self.process.terminate()
-            self.return_code = self.process.returncode
-        except OSError:
-            pass
-        self.process.stdin.close()
-        self.process.stdout.close()
-        self.process.stderr.close()
-        self.logger.debug("[{0}] - PJFExecutor successfully completed".format(time.strftime("%H:%M:%S")))
+        pass
 
     def init_logger(self):
         """
         Init the default logger
         """
-        return PJFLogger.init_logger()
+        pass

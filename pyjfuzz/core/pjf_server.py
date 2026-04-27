@@ -43,33 +43,12 @@ class WSGIRefServer(ServerAdapter):
     """
     WSGI based server class using SSL
     """
-    def run(self, handler):
-        class QuietHandler(WSGIRequestHandler):
-            def log_request(*args, **kw):
-                pass
-
-            def log_error(self, format, *args):
-                pass
-        self.options['handler_class'] = QuietHandler
-        srv = make_server(self.host, self.port, handler, **self.options)
-        srv.serve_forever()
 
 
 class SSLWSGIRefServer(ServerAdapter):
     """
     WSGI based server class using SSL
     """
-    def run(self, handler):
-        class QuietHandler(WSGIRequestHandler):
-            def log_request(*args, **kw):
-                pass
-
-            def log_error(self, format, *args):
-                pass
-        self.options['handler_class'] = QuietHandler
-        srv = make_server(self.host, self.port, handler, **self.options)
-        srv.socket = ssl.wrap_socket(srv.socket, certfile=CERT_PATH, server_side=True)
-        srv.serve_forever()
 
 
 class PJFServer:
@@ -105,113 +84,37 @@ class PJFServer:
         """
         Start the servers
         """
-        route("/")(self.serve)
-        if self.config.html:
-            route("/<filepath:path>")(self.custom_html)
-        if self.config.fuzz_web:
-            self.request_checker.start()
-        self.httpd.start()
-        self.httpsd.start()
+        pass
 
-    def save_testcase(self, ip, testcases):
-        try:
-            count = 0
-            dir_name = "testcase_{0}".format(ip)
-            print("[\033[92mINFO\033[0m] Client {0} seems to not respond anymore, saving testcases".format(ip))
-            try:
-                os.mkdir(dir_name)
-            except OSError:
-                pass
-            for test in testcases:
-                with open("{0}/testcase_{1}.json".format(dir_name, count), "wb") as t:
-                    t.write(test)
-                    t.close()
-                    count += 1
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
 
-    def request_pool(self):
-        try:
-            clients = {}
-            end = False
-            while not end:
-                try:
-                    client = self.client_queue.get(timeout=5)
-                    if client == (0,0):
-                        end = True
-                    else:
-                        if client[0] not in clients:
-                            clients.update({client[0]: {"timestamp": time.time(), "testcases": []}})
-                        else:
-                            clients[client[0]]["timestamp"] = time.time()
-                            if len(clients[client[0]]["testcases"]) <= 10:
-                                clients[client[0]]["testcases"].append(client[1])
-                            else:
-                                clients[client[0]]["testcases"].pop(0)
-                                clients[client[0]]["testcases"].append(client[1])
-                except:
-                    pass
-                for c in list(clients.keys()):
-                    if time.time() - clients[c]["timestamp"] >= 30:
-                        self.save_testcase(c, clients[c]["testcases"])
-                        del clients[c]
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
 
 
     def stop(self):
         """
         Kill the servers
         """
-        os.kill(self.httpd.pid, signal.SIGKILL)
-        os.kill(self.httpsd.pid, signal.SIGKILL)
-        self.client_queue.put((0,0))
-        if self.config.fuzz_web:
-            self.request_checker.join()
-        self.logger.debug("[{0}] - PJFServer successfully completed".format(time.strftime("%H:%M:%S")))
+        pass
 
     def custom_html(self, filepath):
         """
         Serve custom HTML page
         """
-        try:
-            response.headers.append("Access-Control-Allow-Origin", "*")
-            response.headers.append("Accept-Encoding", "identity")
-            response.headers.append("Content-Type", "text/html")
-            return static_file(filepath, root=self.config.html)
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
+        pass
 
     def serve(self):
         """
         Serve fuzzed JSON object
         """
-        try:
-            fuzzed = self.json.fuzzed
-            if self.config.fuzz_web:
-                self.client_queue.put((request.environ.get('REMOTE_ADDR'), fuzzed))
-            response.headers.append("Access-Control-Allow-Origin", "*")
-            response.headers.append("Accept-Encoding", "identity")
-            response.headers.append("Content-Type", self.config.content_type)
-            if self.config.notify:
-                PJFTestcaseServer.send_testcase(fuzzed, '127.0.0.1', self.config.ports["servers"]["TCASE_PORT"])
-            yield fuzzed
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
+        pass
 
     def init_logger(self):
         """
         Init the default logger
         """
-        return PJFLogger.init_logger()
+        pass
 
     def apply_patch(self):
         """
         Fix default socket lib to handle client disconnection while receiving data (Broken pipe)
         """
-        if sys.version_info >= (3, 0):
-            # No patch for python >= 3.0
-            pass
-        else:
-            from .patch.socket import socket as patch
-            socket.socket = patch
+        pass

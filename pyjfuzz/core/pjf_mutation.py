@@ -36,9 +36,4 @@ class PJFMutation(object):
         """
         Generic fuzz mutator, use a decorator for the given type
         """
-        decorators = self.decorators
-
-        @decorators.mutate_object_decorate
-        def mutate():
-            return obj
-        return mutate()
+        pass

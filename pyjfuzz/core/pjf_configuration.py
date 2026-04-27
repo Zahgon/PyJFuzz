@@ -126,85 +126,9 @@ class PJFConfiguration(Namespace):
         """
         Parse the command line and start PyJFuzz
         """
-        from .pjf_worker import PJFWorker
-        worker = PJFWorker(self)
-        if self.update_pjf:
-            worker.update_library()
-        elif self.browser_auto:
-            worker.browser_autopwn()
-        elif self.fuzz_web:
-            worker.web_fuzzer()
-        elif self.json:
-            if not self.web_server and not self.ext_fuzz and not self.cmd_fuzz:
-                worker.fuzz()
-            elif self.ext_fuzz:
-                if self.stdin:
-                    worker.fuzz_stdin()
-                else:
-                    worker.fuzz_command_line()
-            elif self.cmd_fuzz:
-                if self.stdin:
-                    worker.fuzz_external(True)
-                else:
-                    worker.fuzz_external()
-            else:
-                worker.start_http_server()
-        elif self.json_file:
-            worker.start_file_fuzz()
-        elif self.process_to_monitor:
-            worker.start_process_monitor()
+        pass
 
-    def check_ports(self, ports):
-            for p in ports["servers"]:
-                try:
-                    p_checker = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                    p_checker.bind(("127.0.0.1", ports["servers"][p]))
-                    p_checker.close()
-                except socket.error as e:
-                    if e.errno == 48:
-                        print("[\033[92mINFO\033[0m] Port %s is already in use switching to different port" %
-                              ports["servers"][p])
-                        ports["servers"][p] = self.get_free_port()
-            return ports
 
-    def get_free_port(self):
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.bind(('127.0.0.1', 0))
-        port = s.getsockname()[1]
-        s.close()
-        return port
 
-    @staticmethod
-    def valid_dir(value):
-        import argparse
-        parser = argparse.ArgumentParser()
-        if os.path.isdir(value):
-            return value
-        else:
-            raise parser.error("Directory does not exists!")
 
-    @staticmethod
-    def valid_file(value):
-        import argparse
-        parser = argparse.ArgumentParser()
-        try:
-            with open(value, "rb") as html_file:
-                html_file.close()
-                return value
-        except IOError:
-            raise parser.error("File does not exists!")
 
-    @staticmethod
-    def valid_json(value):
-        import argparse
-        parser = argparse.ArgumentParser()
-        try:
-            try:
-                value = literal_eval(value)
-            except:
-                value = json.loads(value)
-            if type(value) not in (dict, list):
-                raise SyntaxError
-        except SyntaxError:
-            raise parser.error("Please insert a valid JSON value!")
-        return value

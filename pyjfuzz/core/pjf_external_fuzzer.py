@@ -45,28 +45,9 @@ class PJFExternalFuzzer(PJFExecutor):
         super(PJFExternalFuzzer, self).__init__(configuration)
         self.logger.debug("[{0}] - PJFExternalFuzzer successfully initialized".format(time.strftime("%H:%M:%S")))
 
-    def execute_sigsegv(self, obj):
-        self.execute(obj)
-        self.logger.debug("[{0}] - PJFExternalFuzzer successfully completed".format(time.strftime("%H:%M:%S")))
-        return self.return_code in [-11, -6, -1]
 
     def execute(self, obj):
         """
         Perform the actual external fuzzing, you may replace this method in order to increase performance
         """
-        try:
-            if self.config.stdin:
-                    self.spawn(self.config.command, stdin_content=obj, stdin=True, timeout=1)
-            else:
-                if "@@" not in self.config.command:
-                    raise PJFMissingArgument("Missing @@ filename indicator while using non-stdin fuzzing method")
-                for x in self.config.command:
-                    if "@@" in x:
-                        self.config.command[self.config.command.index(x)] = x.replace("@@", obj)
-                self.spawn(self.config.command, timeout=2)
-            self.logger.debug("[{0}] - PJFExternalFuzzer successfully completed".format(time.strftime("%H:%M:%S")))
-            return self._out
-        except KeyboardInterrupt:
-            return ""
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
+        pass

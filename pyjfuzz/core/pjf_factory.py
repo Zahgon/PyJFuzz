@@ -130,90 +130,24 @@ class PJFFactory(object):
         """
         Fuzz all elements inside the object
         """
-        try:
-            if type(element) == dict:
-                tmp_element = {}
-                for key in element:
-                    if len(self.config.parameters) > 0:
-                        if self.config.exclude_parameters:
-                            fuzz = key not in self.config.parameters
-                        else:
-                            fuzz = key in self.config.parameters
-                    else:
-                        fuzz = True
-                    if fuzz:
-                        if type(element[key]) == dict:
-                            tmp_element.update({key: self.fuzz_elements(element[key])})
-                        elif type(element[key]) == list:
-                            tmp_element.update({key: self.fuzz_elements(element[key])})
-                        else:
-                            tmp_element.update({key: self.mutator.fuzz(element[key])})
-                    else:
-                        tmp_element.update({key: self.fuzz_elements(element[key])})
-                element = tmp_element
-                del tmp_element
-            elif type(element) == list:
-                arr = []
-                for key in element:
-                    if type(key) == dict:
-                        arr.append(self.fuzz_elements(key))
-                    elif type(key) == list:
-                        arr.append(self.fuzz_elements(key))
-                    else:
-                        if len(self.config.parameters) <= 0:
-                            arr.append(self.mutator.fuzz(key))
-                        else:
-                            arr.append(key)
-                element = arr
-                del arr
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
-        return element
+        pass
 
     def init_logger(self):
         """
         Init the default logger
         """
-        return PJFLogger.init_logger()
+        pass
 
     @property
     def fuzzed(self):
         """
         Get a printable fuzzed object
         """
-        try:
-            if self.config.strong_fuzz:
-                fuzzer = PJFMutators(self.config)
-                if self.config.url_encode:
-                    if sys.version_info >= (3, 0):
-                        return urllib.parse.quote(fuzzer.fuzz(json.dumps(self.config.json)))
-                    else:
-                        return urllib.quote(fuzzer.fuzz(json.dumps(self.config.json)))
-                else:
-                    if type(self.config.json) in [list, dict]:
-                        return fuzzer.fuzz(json.dumps(self.config.json))
-                    else:
-                        return fuzzer.fuzz(self.config.json)
-            else:
-                if self.config.url_encode:
-                    if sys.version_info >= (3, 0):
-                        return urllib.parse.quote(self.get_fuzzed(self.config.indent, self.config.utf8))
-                    else:
-                        return urllib.quote(self.get_fuzzed(self.config.indent, self.config.utf8))
-                else:
-                    return self.get_fuzzed(self.config.indent, self.config.utf8)
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
+        pass
 
     @PJFEncoder.json_encode
     def get_fuzzed(self, indent=False, utf8=False):
         """
         Return the fuzzed object
         """
-        try:
-            if "array" in self.json:
-                return self.fuzz_elements(dict(self.json))["array"]
-            else:
-                return self.fuzz_elements(dict(self.json))
-        except Exception as e:
-            raise PJFBaseException(e.message if hasattr(e, "message") else str(e))
+        pass

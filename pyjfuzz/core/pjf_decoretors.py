@@ -35,7 +35,4 @@ class PJFDecorators(object):
         """
         Mutate a generic object based on type
         """
-        def mutate():
-            obj = func()
-            return self.Mutators.get_mutator(obj, type(obj))
-        return mutate
+        pass

@@ -26,11 +26,3 @@ import sys
 
 class PJFLogger(object):
 
-    @staticmethod
-    def init_logger():
-        logger = logging.getLogger(__name__)
-        logger.setLevel(level=PYJFUZZ_LOGLEVEL)
-        filehandler = logging.FileHandler("pjf_{0}.log".format(time.strftime("%d_%m_%Y")))
-        logger.addHandler(filehandler)
-        sys.tracebacklimit = 10
-        return logger

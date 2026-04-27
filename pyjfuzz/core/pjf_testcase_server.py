@@ -48,86 +48,47 @@ class PJFTestcaseServer(object):
         """
         Handle the actual TCP connection
         """
-        try:
-            size = struct.unpack("<I", sock.recv(4))[0]
-            data = ""
-            while len(data) < size:
-                data += sock.recv(size - len(data))
-            if len(self.testcase) >= 100:
-                del self.testcase
-                self.testcase = list()
-            self.testcase.append(data)
-            sock.close()
-        except socket.error as e:
-            raise PJFSocketError(e.message if hasattr(e, "message") else str(e))
-        except Exception as e:
-            raise  PJFBaseException(e.message)
+        pass
 
     def _shutdown(self, *args):
         """
         Kill TCP server
         """
-        self.starting = False
-        try:
-            self._sock.close()
-        except socket.error:
-            pass
-        self.logger.debug("[{0}] - PJFTestcaseServer successfully completed".format(time.strftime("%H:%M:%S")))
+        pass
 
     def increment_testcase(self):
         """
         Increment the testcase number
         """
-        self.number_of_testcase += 1
+        pass
 
     def got_testcase(self):
         """
         Check if a testcase was received
         """
-        return len(self.testcase) > self.number_of_testcase
+        pass
 
     def listen(self):
         """
         Listen on host:port
         """
-        self._sock.listen(1)
-        while self.starting:
-            try:
-                sock, ip = self._sock.accept()
-                threading.Thread(target=self.handle, args=(sock,)).start()
-            except socket.error:
-                pass
+        pass
 
     def start(self):
         """
         Start TCP Server
         """
-        self.starting = True
-        threading.Thread(target=self.listen).start()
+        pass
 
     def init_logger(self):
         """
         Init the default logger
         """
-        return PJFLogger.init_logger()
+        pass
 
     @staticmethod
     def send_testcase(json, ip, port):
         """
         Send a raw testcase
         """
-        try:
-            json = struct.pack("<I", len(json)) + json
-            try:
-                s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                s.connect((ip, int(port)))
-                s.send(json)
-                s.shutdown(socket.SHUT_RDWR)
-                s.close()
-                return True
-            except socket.error:
-                return False
-        except socket.error as e:
-            raise PJFSocketError(e.message if hasattr(e, "message") else str(e))
-        except Exception as e:
-            raise  PJFBaseException(e.message)
+        pass
